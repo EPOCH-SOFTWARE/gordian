@@ -1,6 +1,41 @@
-# Gordian JSON Viewer
+<p align="center">
+  <img src="docs/icon.png" width="128" height="128" alt="Gordian JSON Viewer icon">
+</p>
 
-*Cut through any JSON.* Named for the Gordian Knot, the tangle nobody could undo until Alexander cut through it in one stroke.
+<h1 align="center">Gordian JSON Viewer</h1>
+
+<p align="center">
+  <b>Cut through any JSON.</b><br>
+  A fast, native Mac app for exploring JSON files of any size,<br>
+  from a few kilobytes to tens of gigabytes.
+</p>
+
+<p align="center">
+  <a href="https://github.com/EPOCH-SOFTWARE/gordian/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/Download_for_macOS-2f8cff?style=for-the-badge&logo=apple&logoColor=white"></a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2f8cff"></a>
+  <img alt="Platform: macOS on Apple Silicon" src="https://img.shields.io/badge/platform-macOS%20·%20Apple%20Silicon-555">
+  <img alt="Engine: Rust" src="https://img.shields.io/badge/engine-Rust-b7410e?logo=rust&logoColor=white">
+  <img alt="App: Tauri 2" src="https://img.shields.io/badge/app-Tauri%202-24c8db?logo=tauri&logoColor=white">
+</p>
+
+<p align="center">
+  <sub>The first signed build is on its way. Until then, <a href="#build-and-run">build from source</a>.</sub>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/hero-light.png">
+    <img alt="Gordian showing a 500 MB file of 1.1 million records, with one record expanded and the inspector open" src="docs/screenshots/hero-dark.png" width="900">
+  </picture>
+  <br>
+  <sub>A 500 MB file of 1.1 million records, indexed in 0.7 seconds.</sub>
+</p>
+
+Named for the Gordian Knot, the tangle nobody could undo until Alexander cut
+through it in one stroke.
 
 A desktop viewer for JSON files of any size. It opens a 500 MB file in
 0.9–2.5 seconds, app launch included, using 30–62 MB of memory. It has opened
@@ -45,9 +80,9 @@ which is what a typical viewer does):
 | logs.ndjson, 500 MB       | 0.138 s     | 0.7 MB       | 1.1 MB    | 2.462 s · 3,922 MB  |
 
 **Table view** on records.json (1,121,340 rows, 11 columns; `bench table`):
-columns found from a 2,000-row sample in 14 ms, a screen of 60 rows in
-0.27 ms, sorting by a column in 0.70–0.83 s, a screen of sorted rows in
-0.9 ms, and a full CSV export in 3.8 s (4.6 s sorted). JSONPath queries on
+columns found and sized from a 2,000-row sample in 19 ms, a screen of 60
+rows in 0.21 ms, sorting by a column in 0.72–0.87 s, a screen of sorted rows
+in 0.9 ms, and a full CSV export in 3.9 s (4.6 s sorted). JSONPath queries on
 the same file: `$[*].name` returns its first 10,000 results in 4 ms,
 `$..email` in 14 ms, and a filter that must check all 1.1 M records
 (`$[?(@.age > 200)]`) finishes in 0.53 s.
@@ -111,6 +146,25 @@ with the file (see "How it works").
   export any subtree to a file (a 2 GB subtree exports with constant memory).
 - **Clear errors:** invalid JSON shows the line, the column, and the
   surrounding lines with a caret under the problem.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/table.png" alt="Table view of 1.1 million records sorted by balance">
+      <p align="center"><b>Table view.</b> 1.1 million records as a spreadsheet, sorted by balance.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/jsonpath.png" alt="A JSONPath filter over two million log lines, with matches listed beside the tree">
+      <p align="center"><b>JSONPath.</b> A filter over 2 million log lines: 1,541 matches in 0.7 s.</p>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/error.png" width="560" alt="An invalid JSON file, showing the exact line and column of the problem">
+  <br>
+  <sub><b>Clear errors.</b> The exact line and column, with the surrounding lines.</sub>
+</p>
 
 ### Shortcuts
 
@@ -245,7 +299,7 @@ scripts/             head-to-head app comparison
 
 ### Tests
 
-- 58 engine tests. One property test checks the row model against a naive
+- 59 engine tests. One property test checks the row model against a naive
   model under random expand and collapse operations. Differential tests
   rebuild 400 random documents per run through the lazy reader and compare
   them with serde_json, in five index configurations (one forcing the
