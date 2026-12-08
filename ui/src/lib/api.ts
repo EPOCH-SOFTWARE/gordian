@@ -122,6 +122,8 @@ export interface TableColumn {
   label: string;
   /** In how many sampled rows the column has a value. */
   seen: number;
+  /** Characters that 90% of sampled cells fit in; sizes the column. */
+  typicalChars: number;
 }
 
 export interface TableInfo {

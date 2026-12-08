@@ -1130,7 +1130,12 @@ pub async fn table_export(
                     ColumnId::Index(i) => format!("[{i}]"),
                     ColumnId::Value => "value".into(),
                 };
-                Column { id, label, seen: 0 }
+                Column {
+                    id,
+                    label,
+                    seen: 0,
+                    typical_chars: 0,
+                }
             })
             .collect();
         let mut w = BufWriter::with_capacity(1 << 20, File::create(&dest)?);

@@ -40,11 +40,16 @@ pub enum ColumnId {
 }
 
 #[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Column {
     pub id: ColumnId,
     pub label: String,
     /// In how many sampled rows this column has a value.
     pub seen: u64,
+    /// Display length, in characters, that 90% of the sampled cells fit
+    /// in. The UI sizes columns from it, so one long outlier (or the short
+    /// values at the top of a file) does not decide the width.
+    pub typical_chars: u32,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -74,18 +79,28 @@ pub fn columns(doc: &Document, cont: Cont) -> (Vec<Column>, u64) {
     let len = doc.len_of(cont);
     let mut order: Vec<Column> = Vec::new();
     let mut pos: HashMap<ColumnId, usize> = HashMap::new();
+    // Rendered cell lengths per column, for `typical_chars`.
+    let mut lengths: Vec<Vec<u32>> = Vec::new();
     let mut sampled = 0u64;
-    let mut note = |id: ColumnId, order: &mut Vec<Column>| {
+    let mut note = |id: ColumnId, value: &Child, order: &mut Vec<Column>| {
+        let chars = cell(doc, value).text.chars().count() as u32;
         if let Some(&i) = pos.get(&id) {
             order[i].seen += 1;
+            lengths[i].push(chars);
         } else if order.len() < MAX_COLUMNS {
+            lengths.push(vec![chars]);
             pos.insert(id.clone(), order.len());
             let label = match &id {
                 ColumnId::Key(k) => k.clone(),
                 ColumnId::Index(i) => format!("[{i}]"),
                 ColumnId::Value => "value".to_string(),
             };
-            order.push(Column { id, label, seen: 1 });
+            order.push(Column {
+                id,
+                label,
+                seen: 1,
+                typical_chars: 0,
+            });
         }
     };
     let mut visit = |child: &Child, order: &mut Vec<Column>| {
@@ -96,16 +111,17 @@ pub fn columns(doc: &Document, cont: Cont) -> (Vec<Column>, u64) {
                     let (s, e) = m.key.expect("object members have keys");
                     note(
                         ColumnId::Key(decode_quoted(doc.slice(s, e), 10_000, Controls::Raw).0),
+                        &m,
                         order,
                     );
                 }
             }
             Some(inner) => {
                 for m in doc.children(inner).take(MAX_COLUMNS) {
-                    note(ColumnId::Index(m.idx), order);
+                    note(ColumnId::Index(m.idx), &m, order);
                 }
             }
-            None => note(ColumnId::Value, order),
+            None => note(ColumnId::Value, child, order),
         }
     };
 
@@ -119,6 +135,11 @@ pub fn columns(doc: &Document, cont: Cont) -> (Vec<Column>, u64) {
         if let Some(child) = doc.child_at(cont, head + i * rest / spread) {
             visit(&child, &mut order);
         }
+    }
+    for (col, mut lens) in order.iter_mut().zip(lengths) {
+        lens.sort_unstable();
+        // Nearest-rank 90th percentile.
+        col.typical_chars = lens[(lens.len() * 9).div_ceil(10) - 1];
     }
     (order, sampled)
 }
@@ -443,6 +464,10 @@ mod tests {
         assert_eq!(cols[0].seen, 4);
         assert_eq!(cols[2].seen, 1);
         assert_eq!(sampled, 4);
+        let typical: Vec<u32> = cols.iter().map(|c| c.typical_chars).collect();
+        // name: Ada, grace, Alan, Edsger -> nearest-rank p90 of [3,4,5,6] is 6;
+        // age: 36, 85, 41.5 -> [2,2,4] gives 4; quote renders as `say "hi"`.
+        assert_eq!(typical, [6, 4, 12, 7, 8]);
     }
 
     #[test]

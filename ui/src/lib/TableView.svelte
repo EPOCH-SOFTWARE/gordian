@@ -17,6 +17,13 @@
   const ROW_H = 28;
   const PAGE = 100;
   const INDEX_W = 96;
+  // Column fitting: wide enough for 90% of sampled values (the engine
+  // samples rows across the whole table), but a long outlier such as a bio
+  // or a nested object never makes one column eat the view.
+  const MIN_COL_W = 64;
+  const MAX_COL_W = 360;
+  const CELL_PAD = 24; // .cell horizontal padding plus a little air
+  const HEAD_PAD = 44; // padding plus room for the sort arrow
 
   let info = $state<TableInfo | null>(null);
   let failed = $state("");
@@ -48,7 +55,7 @@
       .tableInfo(tab.doc.id, node)
       .then((i) => {
         info = i;
-        widths = i.columns.map((c) => Math.min(320, Math.max(110, c.label.length * 9 + 48)));
+        widths = fitWidths(i);
       })
       .catch((e) => (failed = asError(e).message));
   });
@@ -174,6 +181,23 @@
   function openInTree(row: TableRow) {
     tab.closeTable();
     void tab.jump(row.id);
+  }
+
+  function textWidth(font: string): (text: string) => number {
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return (t) => t.length * 7.5;
+    const css = getComputedStyle(document.documentElement);
+    ctx.font = font.replace(/var\((--[\w-]+)\)/, (_, v: string) => css.getPropertyValue(v));
+    return (t) => ctx.measureText(t).width;
+  }
+
+  function fitWidths(table: TableInfo): number[] {
+    const charW = textWidth("12.5px var(--font-mono)")("0"); // cells are monospaced
+    const head = textWidth("600 12px var(--font-ui)");
+    return table.columns.map((col) => {
+      const want = Math.max(col.typicalChars * charW + CELL_PAD, head(col.label) + HEAD_PAD);
+      return Math.round(Math.min(MAX_COL_W, Math.max(MIN_COL_W, want)));
+    });
   }
 
   function startResize(e: PointerEvent, i: number) {
