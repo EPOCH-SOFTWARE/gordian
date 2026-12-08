@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- The menu bar shows CFBundleName, which Apple keeps to 15 characters or
+       fewer. The app file, Finder, Dock and Spotlight use the full product
+       name, "Gordian JSON Viewer", so searching for "json" finds it. -->
+  <key>CFBundleName</key>
+  <string>Gordian</string>
+</dict>
+</plist>
