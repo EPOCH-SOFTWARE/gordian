@@ -21,7 +21,7 @@
       </div>
       <p class="msg">
         {e.error.message.charAt(0).toUpperCase() + e.error.message.slice(1)}{#if e.error.line !== null}<span class="pos">
-            · line {e.error.line}, column {e.error.column}</span
+            &nbsp;· line {e.error.line}, column {e.error.column}</span
           >{/if}
       </p>
       {#if e.error.snippet.length > 0}

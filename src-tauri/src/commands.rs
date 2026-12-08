@@ -966,17 +966,9 @@ pub async fn hit_views(
     Ok(nodes
         .into_iter()
         .map(|n| {
-            s.hit_view(n).map(|view| {
-                let label = format_path(&view.path, PathStyle::Js, "");
-                let label = label.strip_prefix('.').map(str::to_owned).unwrap_or(label);
-                HitOut {
-                    view,
-                    label: if label.is_empty() {
-                        "(root)".into()
-                    } else {
-                        label
-                    },
-                }
+            s.hit_view(n).map(|view| HitOut {
+                label: s.path_label(&view.path),
+                view,
             })
         })
         .collect())

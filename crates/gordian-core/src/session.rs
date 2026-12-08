@@ -6,7 +6,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 
 use crate::doc::{Child, Cont, Document, Kind};
-use crate::path::{parse_path, Segment};
+use crate::path::{format_path, parse_path, PathStyle, Segment};
 use crate::text::{
     decode_quoted, decode_string, pretty_string, value_preview, Controls, PrettyStyle,
 };
@@ -227,6 +227,28 @@ impl Session {
         })
     }
 
+    /// Short display label for a node path, matching how the tree and
+    /// breadcrumbs name things: `users[3].name`, `line 1,514 › req.path`
+    /// for a JSON Lines record, or `(root)`.
+    pub fn path_label(&self, path: &[Segment]) -> String {
+        let js = |segs: &[Segment]| {
+            let s = format_path(segs, PathStyle::Js, "");
+            s.strip_prefix('.').map(str::to_owned).unwrap_or(s)
+        };
+        match path.split_first() {
+            Some((Segment::Index(i), rest)) if self.doc.index.is_multi_document() => {
+                let line = format!("line {}", group_digits(i + 1));
+                if rest.is_empty() {
+                    line
+                } else {
+                    format!("{line} › {}", js(rest))
+                }
+            }
+            _ if path.is_empty() => "(root)".into(),
+            _ => js(path),
+        }
+    }
+
     /// Display data for one search hit.
     pub fn hit_view(&self, node: u64) -> Option<HitView> {
         let doc = &*self.doc;
@@ -328,6 +350,19 @@ pub fn segments(doc: &Document, steps: &[(Cont, Child)]) -> Vec<Segment> {
         .collect()
 }
 
+/// `1514` → `1,514`, the way the UI prints counts everywhere else.
+fn group_digits(n: u64) -> String {
+    let digits = n.to_string();
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
+}
+
 /// Breadcrumb labels: keys, `[i]` for elements, `root` for the single
 /// top-level value and `line i` for JSON Lines records.
 pub fn crumbs(doc: &Document, steps: &[(Cont, Child)]) -> Vec<Crumb> {
@@ -338,7 +373,7 @@ pub fn crumbs(doc: &Document, steps: &[(Cont, Child)]) -> Vec<Crumb> {
         .map(|(i, (_, child))| {
             let label = match child.key {
                 Some((s, e)) => decode_quoted(doc.slice(s, e), 60, Controls::Escaped).0,
-                None if i == 0 && multi => format!("line {}", child.idx + 1),
+                None if i == 0 && multi => format!("line {}", group_digits(child.idx + 1)),
                 None if i == 0 => "root".to_string(),
                 None => format!("[{}]", child.idx),
             };
@@ -485,5 +520,25 @@ mod tests {
             .hit_view(s.doc.path_to(13).last().unwrap().1.start)
             .unwrap();
         assert_eq!(hit.path, vec![Segment::Index(1), Segment::Key("a".into())]);
+        assert_eq!(
+            s.path_label(&hit.path),
+            "line 2 › a",
+            "records are named like the tree names them"
+        );
+        assert_eq!(s.path_label(&hit.path[..1]), "line 2");
+    }
+
+    #[test]
+    fn path_labels_for_single_documents() {
+        let s = session(r#"{"users":[{"name":"a"}]}"#);
+        let path = [
+            Segment::Key("users".into()),
+            Segment::Index(0),
+            Segment::Key("name".into()),
+        ];
+        assert_eq!(s.path_label(&path), "users[0].name");
+        assert_eq!(s.path_label(&[]), "(root)");
+        assert_eq!(group_digits(1_121_340), "1,121,340");
+        assert_eq!(group_digits(999), "999");
     }
 }
