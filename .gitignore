@@ -1,0 +1,7 @@
+/target.noindex
+/node_modules
+/dist
+/bench-data
+/src-tauri/gen
+.DS_Store
+/comparison

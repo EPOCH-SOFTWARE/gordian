@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/gordian-core", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+# Pinned to the installed toolchain so the MSRV-aware resolver never picks
+# a dependency that needs a newer compiler than the one building it.
+rust-version = "1.87"
+license = "MIT"
+repository = "https://github.com/EPOCH-SOFTWARE/gordian"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+debug = "line-tables-only"
+
+# The engine is the hot path even while developing the UI: unoptimised it
+# indexes ~20x slower, which hides real performance problems.
+[profile.dev.package.gordian-core]
+opt-level = 3
+[profile.dev.package.memchr]
+opt-level = 3
+[profile.dev.package.regex-automata]
+opt-level = 3
+# Case-insensitive search runs through these; unoptimised they made a
+# dev-build search ~20x slower than release (0.12 vs 2.4 GB/s on 32 GB).
+[profile.dev.package.regex]
+opt-level = 3
+[profile.dev.package.regex-syntax]
+opt-level = 3
+[profile.dev.package.aho-corasick]
+opt-level = 3
+[profile.dev.package.memmap2]
+opt-level = 3
+
+# Tests exercise multi-MB inputs; unoptimised builds make them needlessly slow.
+[profile.test]
+opt-level = 2

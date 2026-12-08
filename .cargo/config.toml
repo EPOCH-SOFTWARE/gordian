@@ -1,0 +1,5 @@
+[build]
+# Build output lives in a folder macOS Spotlight skips (names ending in
+# ".noindex"). Otherwise every built copy of the app shows up in Spotlight
+# and Launchpad next to the installed one.
+target-dir = "target.noindex"
