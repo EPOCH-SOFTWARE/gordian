@@ -11,10 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/EPOCH-SOFTWARE/gordian/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/Download_for_macOS-2f8cff?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/EPOCH-SOFTWARE/gordian/releases/latest/download/Gordian-JSON-Viewer-arm64.dmg"><img alt="Download for macOS" src="https://img.shields.io/badge/Download_for_macOS-2f8cff?style=for-the-badge&logo=apple&logoColor=white"></a>
 </p>
 
 <p align="center">
+  <a href="https://github.com/EPOCH-SOFTWARE/gordian/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/EPOCH-SOFTWARE/gordian?label=release&color=2f8cff"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2f8cff"></a>
   <img alt="Platform: macOS on Apple Silicon" src="https://img.shields.io/badge/platform-macOS%20·%20Apple%20Silicon-555">
   <img alt="Engine: Rust" src="https://img.shields.io/badge/engine-Rust-b7410e?logo=rust&logoColor=white">
@@ -22,7 +23,7 @@
 </p>
 
 <p align="center">
-  <sub>The first signed build is on its way. Until then, <a href="#build-and-run">build from source</a>.</sub>
+  <sub>Signed and notarized by Apple · for Apple Silicon Macs · <a href="https://github.com/EPOCH-SOFTWARE/gordian/releases">all releases</a></sub>
 </p>
 
 <p align="center">
@@ -238,9 +239,11 @@ Why these choices:
 
 ## Download
 
-Signed macOS builds (Apple Silicon) will be on the
-[Releases](https://github.com/EPOCH-SOFTWARE/gordian/releases) page. Until
-the first one is published, build from source as below.
+Download [Gordian-JSON-Viewer-arm64.dmg](https://github.com/EPOCH-SOFTWARE/gordian/releases/latest/download/Gordian-JSON-Viewer-arm64.dmg),
+open it, and drag Gordian into Applications. The app is signed with a
+Developer ID and notarized by Apple, so it opens without security warnings.
+It runs on Apple Silicon Macs. Release notes for every version are on the
+[Releases](https://github.com/EPOCH-SOFTWARE/gordian/releases) page.
 
 ## Build and run
 
@@ -281,6 +284,15 @@ your Keychain (`security find-identity -v -p codesigning` lists it).
 
    ```sh
    make release-mac SIGN_ID="Developer ID Application: Your Name (YOURTEAMID)" NOTARY_PROFILE=gordian-notary
+   ```
+
+3. Publish. The README's download links point at
+   `releases/latest/download/Gordian-JSON-Viewer-arm64.dmg`, so upload the DMG
+   under that name:
+
+   ```sh
+   cp target.noindex/release/bundle/dmg/*.dmg Gordian-JSON-Viewer-arm64.dmg
+   gh release create vX.Y.Z Gordian-JSON-Viewer-arm64.dmg --title "Gordian X.Y.Z" --notes-file NOTES.md
    ```
 
 Unsigned builds work too. On first launch, macOS asks the user to allow the
